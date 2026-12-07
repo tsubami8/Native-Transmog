@@ -48,6 +48,8 @@ extern ForgeHook forge_hook_create(void *target, void *detour, void **original);
 #define PLAYER_STATUS_COPY 0x46e600u
 #define PLAYER_STATUS_LOCAL 0x7cu
 #define PLAYER_STATUS_GEAR 0x18u
+#define PLAYER_STATUS_WEAPON_KIND 0x4d4u
+#define PROWLER_WEAPON_KIND 15u
 #define NET_PLAYER_DATA_DIRTY 0x42e474u
 
 void *memcpy(void *d, const void *s, size_t n) {
@@ -425,9 +427,10 @@ static uint32_t title_update_detour(uint32_t ui) {
 static int title_preview_slot(uint32_t actor) {
     if (!title_save_select || LD32(actor + 0x13c8) != 2) return -1;
     uint32_t manager = LD32(G_PLAYER_MANAGER);
-    // Character Select uses the manager's separate preview actor and equipment.
-    if (!manager || LD32(manager + 0x2c) != actor ||
-        LD32(actor + 0x13c4) != manager + 0x30dc) return -1;
+    uint32_t equip = LD32(actor + 0x13c4);
+    if (!manager || LD32(manager + 0x2c) != actor || equip != manager + 0x30dc) return -1;
+    // Character Select shares its preview equipment between hunters and Prowlers.
+    if (LD8(equip + PLAYER_STATUS_WEAPON_KIND) == PROWLER_WEAPON_KIND) return -1;
     unsigned slot = LD8(title_save_select + 0x3d);
     return slot < HUNTER_PROFILE_COUNT ? (int)slot : -1;
 }
@@ -590,7 +593,7 @@ static uint32_t weapon_model(uint32_t equip, uint32_t part, uint32_t stock,
                              uint32_t key, const WeaponAppearance *appearance) {
     if (!key || !appearance || appearance->equipped_key != key) return stock;
     unsigned type = weapon_key_type(key);
-    if (!equip || LD8(equip + 0x4d4) != type - 7) return stock;
+    if (!equip || LD8(equip + PLAYER_STATUS_WEAPON_KIND) != type - 7) return stock;
     if (part == SECOND_WEAPON_PART && type == INSECT_GLAIVE_TYPE) {
         uint32_t entry = kinsect_data(appearance->kinsect_id);
         return entry ? LD32(entry + 0xc) : stock;
