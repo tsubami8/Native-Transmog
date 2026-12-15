@@ -76,8 +76,6 @@ static uint32_t (*g_player_status_copy)(uint32_t, uint32_t);
 static void (*queue_player_data)(uint32_t);
 
 static char g_our_label[] = "\xe5\xa4\x96\xe8\xa7\x82\xe8\xa3\x85\xe5\xa4\x87";  // 外观装备
-static char g_our_desc[] = "\xe8\xae\xb0\xe5\xbd\x95\xe5\xbd\x93\xe5\x89\x8d\xe7\xa9\xbf\xe7\x9d\x80\xe7\x9a\x84"
-                           "\xe5\xa4\x96\xe8\xa7\x82\xef\xbc\x8c\xe6\x8d\xa2\xe8\xa3\x85\xe5\x90\x8e\xe4\xbb\x8d\xe4\xbf\x9d\xe6\x8c\x81";
 static const char register_appearance_desc[] = "\xe8\xaf\xb7\xe9\x80\x89\xe6\x8b\xa9\xe7\x99\xbb\xe8\xae\xb0\xe4\xbd\x8d\xe7\xbd\xae\xe3\x80\x82";
 #define REGISTER_APPEARANCE_MESSAGE 0x7ff2u
 #define KINSECT_APPEARANCE_MESSAGE 0x7ff3u
@@ -90,6 +88,45 @@ static const char *const weapon_box_descriptions[] = {
     "\xe4\xbb\x8e\xe5\x90\x8d\xe5\x8d\x95\xe9\x80\x89\xe6\x8b\xa9\xe8\xa6\x81\xe6\x98\xbe\xe7\xa4\xba\xe7\x9a\x84\xe7\x8c\x8e\xe8\x99\xab\xe5\xa4\x96\xe8\xa7\x82\xe3\x80\x82",
     "\xe6\x81\xa2\xe5\xa4\x8d\xe5\xbd\x93\xe5\x89\x8d\xe7\x8c\x8e\xe8\x99\xab\xe7\x9a\x84\xe5\x8e\x9f\xe7\x94\x9f\xe5\xa4\x96\xe8\xa7\x82\xe3\x80\x82",
     "\xe8\xa3\x85\xe5\xa4\x87\xe6\x93\x8d\xe8\x99\xab\xe6\xa3\x8d\xe5\x90\x8e\xe5\x8f\xaf\xe4\xbd\xbf\xe7\x94\xa8\xe6\xad\xa4\xe9\x80\x89\xe9\xa1\xb9\xe3\x80\x82",
+};
+
+#define CAT_BOARD_MSG_BASE 0x7fe0u
+enum {
+    CAT_MSG_APPEARANCE = 0,
+    CAT_MSG_PRESETS,
+    CAT_MSG_RESTORE,
+    CAT_MSG_EQUIP_SET,
+    CAT_MSG_REG_SET,
+    CAT_MSG_MOVE_SET,
+    CAT_MSG_DEL_SET,
+    CAT_MSG_PICK_APPLY,
+    CAT_MSG_PICK_REG,
+    CAT_MSG_MOVE_TARGET,
+    CAT_MSG_CONFIRM_APPLY,
+    CAT_MSG_CONFIRM_REG,
+    CAT_MSG_CONFIRM_OVERWRITE,
+    CAT_MSG_CONFIRM_DEL,
+    CAT_MSG_CONFIRM_RESTORE,
+    CAT_MSG_RESTORE_PICK,
+    CAT_MSG_COUNT
+};
+static const char *const cat_board_descriptions[CAT_MSG_COUNT] = {
+    "\xe6\x9b\xb4\xe6\x94\xb9\xe9\x9a\x8f\xe4\xbb\x8e\xe7\x8c\xab\xe5\x8f\x8a\xe7\x8c\x8e\xe7\x8c\xab\xe7\x9a\x84\xe5\xa4\x96\xe8\xa7\x82\xe8\xa3\x85\xe5\xa4\x87\xef\xbc\x88\xe4\xb8\x8d\xe5\xbd\xb1\xe5\x93\x8d\xe7\x9c\x9f\xe5\xae\x9e\xe6\x80\xa7\xe8\x83\xbd\xef\xbc\x89\xe3\x80\x82",
+    "\xe5\xb0\x86\xe9\x9a\x8f\xe4\xbb\x8e\xe7\x8c\xab\xe7\x9a\x84\xe5\xa4\x96\xe8\xa7\x82\xe6\x90\xad\xe9\x85\x8d\xe7\x99\xbb\xe8\xae\xb0\xe4\xb8\xba\xe4\xb8\xaa\xe4\xba\xba\xe7\xbb\x84\xe5\x90\x88\xe5\xb9\xb6\xe9\x9a\x8f\xe6\x97\xb6\xe5\xa5\x97\xe7\x94\xa8\xe3\x80\x82",
+    "\xe5\xb0\x86\xe6\x8c\x87\xe5\xae\x9a\xe9\x9a\x8f\xe4\xbb\x8e\xe7\x8c\xab\xe7\x9a\x84\xe6\xad\xa6\xe5\x99\xa8\xe4\xb8\x8e\xe9\x98\xb2\xe5\x85\xb7\xe5\xa4\x96\xe8\xa7\x82\xe5\x85\xa8\xe9\x83\xa8\xe6\x81\xa2\xe5\xa4\x8d\xe4\xb8\xba\xe5\x8e\x9f\xe7\x94\x9f\xe5\xa4\x96\xe8\xa7\x82\xe3\x80\x82",
+    "\xe9\x80\x89\xe6\x8b\xa9\xe8\xa6\x81\xe5\xa5\x97\xe7\x94\xa8\xe7\x9a\x84\xe5\xb9\xbb\xe5\x8c\x96\xe4\xb8\xaa\xe4\xba\xba\xe7\xbb\x84\xe5\x90\x88\xe3\x80\x82",
+    "\xe9\x80\x89\xe6\x8b\xa9\xe8\xa6\x81\xe7\x99\xbb\xe8\xae\xb0\xe5\xa4\x96\xe8\xa7\x82\xe7\x9a\x84\xe9\x9a\x8f\xe4\xbb\x8e\xe7\x8c\xab\xe3\x80\x82",
+    "\xe9\x80\x89\xe6\x8b\xa9\xe8\xa6\x81\xe7\xa7\xbb\xe5\x8a\xa8\xe4\xbd\x8d\xe7\xbd\xae\xe7\x9a\x84\xe5\xb9\xbb\xe5\x8c\x96\xe4\xb8\xaa\xe4\xba\xba\xe7\xbb\x84\xe5\x90\x88\xe3\x80\x82",
+    "\xe9\x80\x89\xe6\x8b\xa9\xe8\xa6\x81\xe8\xa7\xa3\xe9\x99\xa4\xe7\x9a\x84\xe5\xb9\xbb\xe5\x8c\x96\xe4\xb8\xaa\xe4\xba\xba\xe7\xbb\x84\xe5\x90\x88\xe3\x80\x82",
+    "\xe9\x80\x89\xe6\x8b\xa9\xe8\xa6\x81\xe5\xa5\x97\xe7\x94\xa8\xe6\xad\xa4\xe5\xb9\xbb\xe5\x8c\x96\xe7\xbb\x84\xe5\x90\x88\xe7\x9a\x84\xe9\x9a\x8f\xe4\xbb\x8e\xe7\x8c\xab\xe3\x80\x82",
+    "\xe9\x80\x89\xe6\x8b\xa9\xe8\xa6\x81\xe5\xb0\x86\xe5\xa4\x96\xe8\xa7\x82\xe7\x99\xbb\xe8\xae\xb0\xe5\x88\xb0\xe6\xad\xa4\xe5\xa4\x84\xe7\x9a\x84\xe5\xb9\xbb\xe5\x8c\x96\xe7\xbb\x84\xe5\x90\x88\xe3\x80\x82",
+    "\xe9\x80\x89\xe6\x8b\xa9\xe7\xa7\xbb\xe5\x8a\xa8\xe7\x9b\xae\xe6\xa0\x87\xe4\xbd\x8d\xe7\xbd\xae\xe3\x80\x82",
+    "\xe7\xa1\xae\xe5\xae\x9a\xe8\xa6\x81\xe4\xb8\xba\xe8\xbf\x99\xe5\x8f\xaa\xe9\x9a\x8f\xe4\xbb\x8e\xe7\x8c\xab\xe5\xa5\x97\xe7\x94\xa8\xe9\x80\x89\xe4\xb8\xad\xe7\x9a\x84\xe5\xb9\xbb\xe5\x8c\x96\xe7\xbb\x84\xe5\x90\x88\xe5\x90\x97\xef\xbc\x9f",
+    "\xe7\xa1\xae\xe5\xae\x9a\xe8\xa6\x81\xe5\x9c\xa8\xe6\xad\xa4\xe4\xbd\x8d\xe7\xbd\xae\xe7\x99\xbb\xe8\xae\xb0\xe5\xa4\x96\xe8\xa7\x82\xe7\xbb\x84\xe5\x90\x88\xe5\x90\x97\xef\xbc\x9f",
+    "\xe6\xad\xa4\xe4\xbd\x8d\xe7\xbd\xae\xe5\xb7\xb2\xe7\x99\xbb\xe8\xae\xb0\xe7\xbb\x84\xe5\x90\x88\xef\xbc\x8c\xe7\xa1\xae\xe5\xae\x9a\xe8\xa6\x81\xe8\xa6\x86\xe7\x9b\x96\xe5\x90\x97\xef\xbc\x9f",
+    "\xe7\xa1\xae\xe5\xae\x9a\xe8\xa6\x81\xe8\xa7\xa3\xe9\x99\xa4\xe6\xad\xa4\xe5\xb9\xbb\xe5\x8c\x96\xe4\xb8\xaa\xe4\xba\xba\xe7\xbb\x84\xe5\x90\x88\xe5\x90\x97\xef\xbc\x9f",
+    "\xe7\xa1\xae\xe5\xae\x9a\xe8\xa6\x81\xe5\xb0\x86\xe8\xbf\x99\xe5\x8f\xaa\xe9\x9a\x8f\xe4\xbb\x8e\xe7\x8c\xab\xe6\x81\xa2\xe5\xa4\x8d\xe4\xb8\xba\xe5\x8e\x9f\xe7\x94\x9f\xe5\xa4\x96\xe8\xa7\x82\xe5\x90\x97\xef\xbc\x9f",
+    "\xe9\x80\x89\xe6\x8b\xa9\xe8\xa6\x81\xe6\x81\xa2\xe5\xa4\x8d\xe4\xb8\xba\xe5\x8e\x9f\xe7\x94\x9f\xe5\xa4\x96\xe8\xa7\x82\xe7\x9a\x84\xe9\x9a\x8f\xe4\xbb\x8e\xe7\x8c\xab\xe3\x80\x82",
 };
 
 static int key_match(const char *p, const char *key, int len) {
@@ -161,111 +198,9 @@ static int snapshot_current(uint16_t ids[5]) {
     return 1;
 }
 
-// ---------------------------------------------------------------- start menu row
-#define LOBBY_VTABLE 0x0197e424u
-#define QUEST_VTABLE 0x0197aeb8u
-#define ALLOC_GET 0x9aa47cu
-#define ALLOC_GOT 0x1a38b5cu
-#define DESC_MAKE 0x74f9c0u
-#define DESC_RESIZE 0x825138u
-#define SET_TOTAL 0x74ee34u
-
-static uint32_t g_our_index = 0xffffffffu;
-static uint32_t (*g_init)(uint32_t);
-static uint32_t (*g_fill)(uint32_t);
-static uint32_t (*g_sel)(uint32_t, uint32_t);
-static uint32_t (*g_update)(uint32_t);
 static uint32_t (*g_msg)(uint32_t, uint32_t, uint32_t, uint32_t);
 
-static int is_menu(uint32_t owner) {
-    if (!owner) return 0;
-    uint32_t vt = LD32(owner);
-    return vt == LOBBY_VTABLE || vt == QUEST_VTABLE;
-}
-
-static uint32_t init_detour(uint32_t self) {
-    uint32_t r = g_init(self);
-    if (!is_menu(self)) return r;
-    uint32_t count = LD32(self + 0xac), names = LD32(self + 0xa8);
-    if (!names || count == 0 || count > 64) return r;
-    if (g_our_index == 0xffffffffu || count <= g_our_index) g_our_index = count;
-    uint32_t n = g_our_index + 1;
-    if (count < n) {
-        uint32_t desc = LD32(ALLOC_GOT);
-        if (!desc) return r;
-        uint32_t a = ((uint32_t (*)(uint32_t))ALLOC_GET)(desc);
-        if (!a || !LD32(a)) return r;
-        uint32_t avt = LD32(a);
-        uint32_t (*alloc)(uint32_t, uint32_t, uint32_t) = (void *)(uintptr_t)LD32(avt + 0x1c);
-        uint32_t fresh = alloc(a, n * 8, 0x10);
-        if (!fresh) return r;
-        memcpy((void *)(uintptr_t)fresh, (void *)(uintptr_t)names, count * 8);
-        for (uint32_t i = count; i < n; i++) {
-            *(volatile uint8_t *)(uintptr_t)(fresh + i * 8) = 0;
-            ST32(fresh + i * 8 + 4, (uint32_t)(uintptr_t)g_our_label);
-        }
-        ST32(self + 0xa8, fresh);
-        ST32(self + 0xac, n);
-        if (count == 16) {
-            void (*free_)(uint32_t, uint32_t) = (void *)(uintptr_t)LD32(avt + 0x34);
-            free_(a, names);
-        }
-        LOG("[layered] menu names grown %u -> %u\n", (unsigned)count, (unsigned)n);
-    }
-    if (LD32(self + 0xc4) < n) {
-        uint32_t tmpl[3] = {0, 0, 0};
-        ((void (*)(uint32_t))DESC_MAKE)((uint32_t)(uintptr_t)tmpl);
-        ((uint32_t (*)(uint32_t, uint32_t, uint32_t))DESC_RESIZE)(self + 0xc0, n, (uint32_t)(uintptr_t)tmpl);
-    }
-    if (LD32(self + 0xc4) >= n) {
-        uint32_t list = self + 0xd8;
-        if (LD16(list + 0x14) < n)
-            ((uint32_t (*)(uint32_t, uint32_t, uint32_t))SET_TOTAL)(list, n, LD32(list + 0x1c));
-    }
-    return r;
-}
-
-static uint32_t fill_detour(uint32_t self) {
-    uint32_t r = g_fill(self);
-    if (!is_menu(self) || g_our_index == 0xffffffffu) return r;
-    uint32_t names = LD32(self + 0xa8), descs = LD32(self + 0xc0);
-    uint32_t count = LD32(self + 0xac), dcount = LD32(self + 0xc4);
-    if (!names || !descs || count <= g_our_index || dcount <= g_our_index) return r;
-    uint32_t e = names + g_our_index * 8;
-    *(volatile uint8_t *)(uintptr_t)e = 1;
-    ST32(e + 4, (uint32_t)(uintptr_t)g_our_label);
-    uint32_t d = descs + g_our_index * 12;
-    *(volatile uint8_t *)(uintptr_t)(d + 4) = 0;
-    *(volatile uint16_t *)(uintptr_t)(d + 6) = 9;
-    *(volatile uint16_t *)(uintptr_t)(d + 8) = 0x7ff1;
-    *(volatile uint16_t *)(uintptr_t)(d + 10) = 0xffff;
-    return r;
-}
-
-static uint32_t sel_detour(uint32_t self, uint32_t index) {
-    if (g_our_index != 0xffffffffu && index == g_our_index && is_menu(self)) return 0;
-    return g_sel(self, index);
-}
-
-static uint32_t update_detour(uint32_t owner) {
-    if (is_menu(owner) && g_our_index != 0xffffffffu) {
-        uint32_t list = owner + 0xd8;
-        uint32_t page = LD16(list + 0x10);
-        uint32_t rows = LD8(list + 0xe);
-        uint32_t cur = LD8(list + 0xd);
-        int hot = LD32(owner + 0x48) == 0 && page * rows + cur == g_our_index;
-        static int prev_a, was_hot;
-        int a = forge_input_isPressed(0);
-        if (hot && !was_hot) LOG("[layered] cursor on our row (index %u)\n", (unsigned)g_our_index);
-        if (hot && a && !prev_a) mark_current();
-        prev_a = a;
-        was_hot = hot;
-    }
-    return g_update(owner);
-}
-
 static uint32_t msg_detour(uint32_t mgr, uint32_t kind, uint32_t file, uint32_t id) {
-    if (kind == 0 && file == 9 && id == 0x7ff1) return (uint32_t)(uintptr_t)g_our_desc;
     if (kind == 1 && file == 0x16 && id == REGISTER_APPEARANCE_MESSAGE)
         return (uint32_t)(uintptr_t)register_appearance_desc;
     if (kind == 1 && file == 0x16 && id == KINSECT_APPEARANCE_MESSAGE)
@@ -273,6 +208,9 @@ static uint32_t msg_detour(uint32_t mgr, uint32_t kind, uint32_t file, uint32_t 
     if (kind == 1 && file == 0x16 && id >= WEAPON_BOX_MESSAGE &&
         id - WEAPON_BOX_MESSAGE < sizeof weapon_box_descriptions / sizeof *weapon_box_descriptions)
         return (uint32_t)(uintptr_t)weapon_box_descriptions[id - WEAPON_BOX_MESSAGE];
+    if (kind == 1 && file == 5 && id >= CAT_BOARD_MSG_BASE &&
+        id - CAT_BOARD_MSG_BASE < CAT_MSG_COUNT)
+        return (uint32_t)(uintptr_t)cat_board_descriptions[id - CAT_BOARD_MSG_BASE];
     return g_msg(mgr, kind, file, id);
 }
 
@@ -449,6 +387,8 @@ static uint32_t hunter_item(uint32_t type, uint16_t id) {
     return catalog ? ((uint32_t (*)(uint32_t, uint32_t, uint32_t))0x33c208u)(catalog, type, id) : 0;
 }
 
+static int find_cat_look_by_id(uint32_t lo, uint32_t hi);
+static uint16_t cat_look_item(int slot, unsigned part);
 static uint32_t player_status_copy_detour(uint32_t destination, uint32_t source) {
     uintptr_t caller = (uintptr_t)__builtin_return_address(0);
     uint32_t result = g_player_status_copy(destination, source);
@@ -463,6 +403,20 @@ static uint32_t player_status_copy_detour(uint32_t destination, uint32_t source)
 
     uint32_t player = LD32(G_PLAYER_MANAGER);
     if (source != player + PLAYER_STATUS_LOCAL) return result;
+
+    if (LD8(source + PLAYER_STATUS_WEAPON_KIND) == PROWLER_WEAPON_KIND && LD8(source + 629u)) {
+        int slot = find_cat_look_by_id(LD32(source + 632u), LD32(source + 636u));
+        if (slot >= 0) {
+            for (unsigned part = 1; part <= 2; part++) {
+                uint32_t record = destination + PLAYER_STATUS_GEAR + part * REC_STRIDE + ENTRY_OFF;
+                uint16_t appearance = cat_look_item(slot, part);
+                if (appearance && (LD16(record) & 0x1fu) == 0x16u + part &&
+                    hunter_item(0x16u + part, appearance))
+                    ST16(record + APP_OFF, appearance);
+            }
+        }
+        return result;
+    }
 
     // The three callers build outgoing netPlData messages. Only the armor
     // appearance fields in that copy are sent to the other clients.
@@ -619,25 +573,85 @@ static int model_idle(uint32_t actor, uint32_t part) {
 #define CAT_STRIDE 0x560u
 #define CAT_COUNT 84u
 #define CAT_BOX_RECORDS 0x157dcu
-#define CAT_MODEL_NONE 0xffffffffu
+#define CAT_LOOK_SIGNATURE 0x3243414cu
+#define CAT_PRESET_COUNT 24u
+#define CAT_PRESET_SIGNATURE 0x3143504cu
+#define NO_CAT_PRESET CAT_PRESET_COUNT
+#define CAT_BMR_COLOR_GOT 0x01a3c3e4u
 
-static const char cat_path[] = "savedata:/layered_palicoes.bin";
+static const char cat_path[] = "savedata:/layered_palicoes_v2.bin";
+static const char cat_preset_path[] = "savedata:/layered_palico_presets.bin";
 
 typedef struct {
     uint32_t id[2];
-    uint32_t model[3];
+    uint16_t item[3]; // [0]=weapon(0x16), [1]=head(0x17), [2]=body(0x18); 0=native
+    uint16_t reserved;
 } CatAppearance;
 
-static CatAppearance cat_looks[CAT_COUNT];
+typedef struct {
+    uint32_t signature;
+    CatAppearance slots[CAT_COUNT];
+} CatLookStore;
+
+typedef struct {
+    uint16_t items[3];
+    uint8_t used;
+    char name[42];
+} CatAppearancePreset;
+
+typedef struct {
+    uint32_t signature;
+    CatAppearancePreset slots[CAT_PRESET_COUNT];
+} CatPresetStore;
+
+typedef enum {
+    CAT_BOARD_APPEARANCE = 0,
+    CAT_BOARD_PRESETS,
+    CAT_BOARD_RESTORE,
+    CAT_BOARD_ROWS
+} CatBoardRow;
+
+typedef enum {
+    CP_STEP_NONE = 0,
+    CP_STEP_SET_LIST,
+    CP_STEP_CAT_PICK,
+    CP_STEP_CONFIRM,
+    CP_STEP_RENAME
+} CatPresetStep;
+
+static CatLookStore cat_looks;
+static CatPresetStore cat_presets, cat_preset_draft;
 static uint8_t cat_refresh[CAT_COUNT];
+static uint8_t cat_preview_refresh[CAT_COUNT];
 static const uint32_t cat_parts[] = {7, 4, 0};
 static uint32_t board_capture;
 static int board_drive;
-static int board_return;
+static unsigned board_return_row;
+static uint32_t cat_preset_ui;
+static int cat_preset_restore_only;
+static int cat_preset_drive;
+static int cat_preset_native_names;
+static int cat_preset_renaming;
+static CatPresetStep cat_preset_step;
+static unsigned cat_preset_action;
+static unsigned cat_move_source = NO_CAT_PRESET;
+static unsigned cat_chosen_preset = NO_CAT_PRESET;
+static int cat_chosen_cat_slot = -1;
+static uint32_t cat_chosen_cat_record;
+static CatPresetStep cat_confirm_return_step;
+
 static uint32_t (*g_board_update)(uint32_t);
 static uint32_t (*g_board_grid)(uint32_t);
 static uint32_t (*g_model_request)(uint32_t, uint32_t, uint32_t);
 static uint32_t (*g_equip_update)(uint32_t);
+static uint32_t (*g_cat_equip_model)(uint32_t, uint32_t);
+static void (*g_cat_load_res)(uint32_t, uint32_t, uint32_t);
+static void (*g_cat_bmr_color)(uint32_t, uint32_t);
+static int32_t (*g_cat_is_cutting)(uint32_t);
+static uint32_t (*g_shell_get_ef)(uint32_t, uint32_t, int32_t);
+static void (*g_default_color)(uint32_t, uint32_t, uint32_t);
+static uint32_t (*g_get_cat_set_name)(uint32_t, uint32_t);
+static uint32_t (*g_cat_set_equip)(uint32_t);
 
 static int cat_slot(uint32_t manager, uint32_t record) {
     uint32_t start = manager + CAT_RECORDS;
@@ -646,30 +660,245 @@ static int cat_slot(uint32_t manager, uint32_t record) {
     return offset % CAT_STRIDE ? -1 : (int)(offset / CAT_STRIDE);
 }
 
-static int local_cat_slot(uint32_t actor) {
-    if ((LD8(actor + 0x13cc) & 0x0a) != 0x0a) return -1;
-    uint32_t manager = LD32(CAT_MANAGER);
-    if (!manager) return -1;
-    for (uint32_t i = 0; i < 4; i++) {
-        if (LD32(manager + 0x1c + i * 4) != actor) continue;
-        int slot = cat_slot(manager, LD32(actor + 0x13c4));
-        if (slot < 0) return -1;
-        uint32_t record = manager + CAT_RECORDS + (uint32_t)slot * CAT_STRIDE;
-        const CatAppearance *look = &cat_looks[slot];
-        if (!(look->id[0] | look->id[1]) || !LD8(record + 629) ||
-            look->id[0] != LD32(record + 632) || look->id[1] != LD32(record + 636))
-            return -1;
-        return slot;
+static int find_cat_look_by_id(uint32_t lo, uint32_t hi) {
+    if (!(lo | hi)) return -1;
+    for (unsigned i = 0; i < CAT_COUNT; i++) {
+        if (cat_looks.slots[i].id[0] == lo && cat_looks.slots[i].id[1] == hi)
+            return (int)i;
     }
     return -1;
 }
 
+static uint16_t cat_look_item(int slot, unsigned part) {
+    if (slot < 0 || (unsigned)slot >= CAT_COUNT || part >= 3u) return 0;
+    return cat_looks.slots[slot].item[part];
+}
+
+static int local_cat_look_slot(uint32_t actor) {
+    if (!actor || !(LD8(actor + 0x13cc) & 8u)) return -1;
+    uint32_t equip = LD32(actor + 0x13c4);
+    if (!equip || !LD8(equip + 629u)) return -1;
+    uint32_t lo = LD32(equip + 632u), hi = LD32(equip + 636u);
+    if (!(lo | hi)) return -1;
+
+    uint32_t mode = LD32(actor + 0x13c8);
+    uint8_t flags = LD8(actor + 0x13cc) & 0x0au;
+    int authorized = 0;
+    if (flags == 0x0au) {
+        uint32_t manager = LD32(CAT_MANAGER);
+        if (manager) {
+            for (uint32_t i = 0; i < 4; i++) {
+                if (LD32(manager + 0x1c + i * 4) == actor) { authorized = 1; break; }
+            }
+        }
+    } else if (flags == 0x08u && mode <= 1u) {
+        uint32_t pm = LD32(G_PLAYER_MANAGER);
+        uint32_t session = LD32(G_SESSION);
+        if (pm && session) {
+            uint32_t idx = LD32(session + 0x30);
+            if (idx < 4 && LD32(pm + 0x1c + 4 * idx) == actor) authorized = 1;
+        }
+    } else if (mode == 2u) {
+        uint32_t pm = LD32(G_PLAYER_MANAGER);
+        if (pm && LD32(pm + 0x2c) == actor) authorized = 1;
+    }
+    if (!authorized) return -1;
+    return find_cat_look_by_id(lo, hi);
+}
+
+static void queue_prowler_sync_if_active(uint32_t lo, uint32_t hi) {
+    if (!queue_player_data) return;
+    uint32_t pm = LD32(G_PLAYER_MANAGER);
+    if (!pm) return;
+    uint32_t local = pm + PLAYER_STATUS_LOCAL;
+    if (LD8(local + PLAYER_STATUS_WEAPON_KIND) == PROWLER_WEAPON_KIND &&
+        LD8(local + 629u) && LD32(local + 632u) == lo && LD32(local + 636u) == hi) {
+        uint32_t network = LD32(G_FESTA_NETWORK);
+        if (network) queue_player_data(network);
+    }
+}
+
+static int save_cat_slot(int slot, const CatAppearance *look) {
+    if (slot < 0 || (unsigned)slot >= CAT_COUNT) return 0;
+    CatLookStore next = cat_looks;
+    next.signature = CAT_LOOK_SIGNATURE;
+    next.slots[slot] = *look;
+    uint32_t off = (uint32_t)offsetof(CatLookStore, slots) + (uint32_t)slot * sizeof *look;
+    if (!save_record(cat_path, &next, sizeof next, off, sizeof *look)) {
+        LOG("[layered] Palico appearance save failed\n");
+        return 0;
+    }
+    cat_looks.signature = CAT_LOOK_SIGNATURE;
+    cat_looks.slots[slot] = *look;
+    return 1;
+}
+
+static int apply_cat_look_items(int slot, uint32_t lo, uint32_t hi,
+                                const uint16_t items[3], uint8_t mask) {
+    if (slot < 0 || (unsigned)slot >= CAT_COUNT || !(lo | hi)) return 0;
+    CatAppearance look = cat_looks.slots[slot];
+    if (look.id[0] != lo || look.id[1] != hi) {
+        look.id[0] = lo;
+        look.id[1] = hi;
+        for (unsigned i = 0; i < 3; i++) look.item[i] = 0;
+        look.reserved = 0;
+    }
+    for (unsigned i = 0; i < 3; i++) {
+        if (mask & (1u << i)) look.item[i] = items[i];
+    }
+    if (!save_cat_slot(slot, &look)) return 0;
+    cat_refresh[slot] |= mask;
+    cat_preview_refresh[slot] |= mask;
+    queue_prowler_sync_if_active(lo, hi);
+    return 1;
+}
+
+static int snapshot_cat_current(uint32_t cat_record, uint16_t items[3]) {
+    if (!cat_record || !LD8(cat_record + 629u)) return 0;
+    uint32_t lo = LD32(cat_record + 632u), hi = LD32(cat_record + 636u);
+    int slot = find_cat_look_by_id(lo, hi);
+    for (unsigned part = 0; part < 3; part++) {
+        uint16_t id = slot >= 0 ? cat_looks.slots[slot].item[part] : 0;
+        if (!id || !hunter_item(0x16u + part, id)) {
+            uint32_t rec = cat_record + 0x18u + part * REC_STRIDE;
+            id = 0;
+            if ((LD16(rec + 4) & 0x1fu) == 0x16u + part) {
+                id = part == 0 ? LD16(rec + 6) : (LD16(rec + 8) ? LD16(rec + 8) : LD16(rec + 6));
+                if (id && !hunter_item(0x16u + part, id)) id = 0;
+            }
+        }
+        items[part] = id;
+    }
+    return 1;
+}
+
+static uint32_t cat_equip_model_detour(uint32_t actor, uint32_t record) {
+    if (record) {
+        uint32_t type = LD16(record + 4) & 0x1fu;
+        if (type >= 0x16u && type <= 0x18u) {
+            unsigned part = type - 0x16u;
+            int slot = local_cat_look_slot(actor);
+            uint16_t id = cat_look_item(slot, part);
+            if (id && hunter_item(type, id)) {
+                uint8_t fake_rec[REC_STRIDE];
+                memcpy(fake_rec, (const void *)(uintptr_t)record, sizeof fake_rec);
+                if (part == 0) ST16(fake_rec + 6, id);
+                else ST16(fake_rec + 8, id);
+                return g_cat_equip_model(actor, (uint32_t)(uintptr_t)fake_rec);
+            }
+        }
+    }
+    return g_cat_equip_model(actor, record);
+}
+
+static void cat_load_res_detour(uint32_t actor, uint32_t part, uint32_t model) {
+    g_cat_load_res(actor, part, model);
+    if (part == 7u && LD32(actor + 0x2644u + 0x21u * 4u)) {
+        int slot = local_cat_look_slot(actor);
+        uint16_t id = cat_look_item(slot, 0);
+        if (id) {
+            uint32_t item = hunter_item(0x16u, id);
+            if (item) {
+                uint32_t srqr = ((uint32_t (*)(uint32_t))LD32(LD32(item) + 0xa0u))(item) & 0xffu;
+                ((void (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x47b34cu)(actor, 0x21u, 0x2fu, 6u, srqr);
+            }
+        }
+    }
+}
+
+static void cat_bmr_color_detour(uint32_t out_color, uint32_t actor) {
+    int slot = local_cat_look_slot(actor);
+    uint16_t id = cat_look_item(slot, 0);
+    if (id) {
+        uint32_t item = hunter_item(0x16u, id);
+        uint32_t table = LD32(CAT_BMR_COLOR_GOT);
+        if (item && table) {
+            uint32_t idx = ((uint32_t (*)(uint32_t))LD32(LD32(item) + 0x140u))(item);
+            ST32(out_color, LD32(table + 4u * idx));
+            return;
+        }
+    }
+    g_cat_bmr_color(out_color, actor);
+}
+
+static int is_visual_atk_tree_caller(uintptr_t caller) {
+    switch (caller) {
+    case 0x0064ae6cu: // uShellOt012 held boomerang shape/UV
+    case 0x013e4eb4u: // uPlayerW15 weapon submesh visibility
+    case 0x0133b394u: // uOtomo weapon submesh visibility
+    case 0x0133be0cu: // uOtomo boomerang VFX sub-ID
+    case 0x013e62f8u: // uPlayerW15 boomerang charge/throw VFX
+    case 0x013e5f4cu: // uPlayerW15 visual boomerang effect sub-id
+    case 0x013e5f80u:
+    case 0x0133bec4u: // uOtomo visual boomerang effect sub-id
+    case 0x0133bee4u:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+static int32_t cat_visual_atk_tree(uint32_t actor) {
+    int slot = local_cat_look_slot(actor);
+    uint16_t id = cat_look_item(slot, 0);
+    if (id) {
+        uint32_t item = hunter_item(0x16u, id);
+        if (item)
+            return (int32_t)((uint32_t (*)(uint32_t))LD32(LD32(item) + 0x124u))(item);
+    }
+    return -1;
+}
+
+static int32_t cat_is_cutting_detour(uint32_t actor) {
+    uintptr_t caller = (uintptr_t)__builtin_return_address(0);
+    if (is_visual_atk_tree_caller(caller)) {
+        int32_t tree = cat_visual_atk_tree(actor);
+        if (tree >= 0) return tree == 0 ? 1 : 0;
+    }
+    return g_cat_is_cutting(actor);
+}
+
+static uint32_t shell_get_ef_detour(uint32_t shell, uint32_t eff_slot, int32_t override_id) {
+    if (override_id < 0 && shell) {
+        uint32_t setup = LD32(shell + 0x136cu);
+        if (setup && LD32(setup + 4) == 0x45u) {
+            uint32_t shell_id = LD8(setup + 8);
+            uint32_t owner = LD32(setup + 0xc);
+            if (shell_id < 12u && owner) {
+                int32_t tree = cat_visual_atk_tree(owner);
+                if (tree >= 0)
+                    override_id = (int32_t)((shell_id & ~1u) | (tree ? 1u : 0u));
+            }
+        }
+    }
+    return g_shell_get_ef(shell, eff_slot, override_id);
+}
+
+static void default_color_detour(uint32_t out_color, uint32_t equip, uint32_t color_slot) {
+    if (equip && LD8(equip + 0x4d4u) == PROWLER_WEAPON_KIND &&
+        (color_slot == 4u || color_slot == 5u) && LD8(equip + 629u)) {
+        int slot = find_cat_look_by_id(LD32(equip + 632u), LD32(equip + 636u));
+        unsigned part = (color_slot == 5u) ? 1u : 2u;
+        uint16_t id = cat_look_item(slot, part);
+        if (id && hunter_item(0x16u + part, id)) {
+            uint8_t fake_rec[REC_STRIDE];
+            memcpy(fake_rec, (const void *)(uintptr_t)(equip + 0x18u + part * REC_STRIDE), sizeof fake_rec);
+            ST16(fake_rec + 8, id);
+            ((void (*)(uint32_t, uint32_t, uint32_t))0x2db3e0u)(out_color, (uint32_t)(uintptr_t)fake_rec, 0xffu);
+            return;
+        }
+    }
+    g_default_color(out_color, equip, color_slot);
+}
+
 static uint32_t model_request_detour(uint32_t actor, uint32_t part, uint32_t model) {
-    int slot = local_cat_slot(actor);
+    int slot = local_cat_look_slot(actor);
     if (slot >= 0) {
         for (uint32_t i = 0; i < 3; i++) {
-            if (part == cat_parts[i] && cat_looks[slot].model[i] <= UINT16_MAX) {
-                model = cat_looks[slot].model[i];
+            uint16_t id = cat_looks.slots[slot].item[i];
+            if (part == cat_parts[i] && id) {
+                uint32_t item = hunter_item(0x16u + i, id);
+                if (item) model = equipment_model(item);
                 break;
             }
         }
@@ -696,18 +925,20 @@ static uint32_t model_request_detour(uint32_t actor, uint32_t part, uint32_t mod
 }
 
 static uint32_t equip_update_detour(uint32_t actor) {
-    if (LD32(actor + 0x13c8) == 1) {
+    uint32_t mode = LD32(actor + 0x13c8);
+    if (mode == 1u || mode == 2u) {
         uint32_t ready = 0;
-        int slot = local_cat_slot(actor);
-        if (slot >= 0 && cat_refresh[slot]) {
-            for (unsigned i = 0; i < 3; i++) {
-                uint32_t model = cat_looks[slot].model[i];
-                if ((cat_refresh[slot] & (1u << i)) && model <= UINT16_MAX &&
-                    model_idle(actor, cat_parts[i]) && g_model_request(actor, cat_parts[i], model)) {
-                    cat_refresh[slot] &= (uint8_t)~(1u << i);
+        int slot = local_cat_look_slot(actor);
+        if (slot >= 0) {
+            uint8_t *pending = (mode == 2u) ? &cat_preview_refresh[slot] : &cat_refresh[slot];
+            if (*pending) {
+                for (unsigned i = 0; i < 3; i++) {
+                    if ((*pending & (1u << i)) && model_idle(actor, cat_parts[i]))
+                        ready |= (1u << i);
                 }
+                *pending &= (uint8_t)~ready;
             }
-        } else if (is_local_hunter(actor)) {
+        } else if (mode == 1u && is_local_hunter(actor)) {
             uint32_t key = equipped_weapon_key();
             sync_weapon_appearance(key);
             if ((hunter_refresh & 1) && key && model_idle(actor, WEAPON_PART) &&
@@ -733,8 +964,7 @@ static int cat_capture(uint32_t ui) {
     uint32_t box = LD32(G_EQUIP_BOX);
     if (!manager || !box) return 0;
     uint32_t row = selected_index(ui + 0x11c);
-    uint32_t part = selected_index(ui + 0x140);
-    if (row >= CAT_COUNT || part >= 3) return 0;
+    if (row >= CAT_COUNT) return 0;
     uint32_t order = ((uint32_t (*)(uint32_t, uint32_t))0x460440u)(manager, row);
     uint32_t cat = ((uint32_t (*)(uint32_t, uint32_t))0x4595e4u)(manager, order);
     int slot = cat_slot(manager, cat);
@@ -746,48 +976,57 @@ static int cat_capture(uint32_t ui) {
     uint32_t index = columns * (rows * LD16(ui + 0x1a0) + LD8(ui + 0x19d)) + LD8(ui + 0x19c);
     if (!((int (*)(uint32_t, uint32_t))0x344a48u)(box, index)) return 0;
     uint32_t record = box + CAT_BOX_RECORDS + index * REC_STRIDE;
-    if ((LD16(record + 4) & 0x1fu) != 0x16 + part) return 0;
+    uint32_t type = LD16(record + 4) & 0x1fu;
+    if (type < 0x16u || type > 0x18u) return 0;
+    unsigned part = type - 0x16u;
 
-    uint32_t catalog = gear_catalog();
-    if (!catalog) return 0;
-    uint32_t lookup = part == 0 ? 0x33f03cu : 0x33f060u;
-    uint32_t item = ((uint32_t (*)(uint32_t, uint32_t))lookup)(catalog, record);
-    if (!item) return 0;
-    uint32_t model = equipment_model(item);
-    if (model > UINT16_MAX) return 0;
-    CatAppearance next[CAT_COUNT];
-    memcpy(next, cat_looks, sizeof next);
-    CatAppearance *look = &next[slot];
-    uint32_t lo = LD32(cat + 632), hi = LD32(cat + 636);
-    if (!(lo | hi)) return 0;
-    if (look->id[0] != lo || look->id[1] != hi) {
-        look->id[0] = lo;
-        look->id[1] = hi;
-        for (unsigned i = 0; i < 3; i++) look->model[i] = CAT_MODEL_NONE;
-    }
-    look->model[part] = model;
-    if (!save_record(cat_path, next, sizeof next,
-                     (uint32_t)slot * sizeof *look, sizeof *look)) {
-        LOG("[layered] Palico appearance save failed\n");
+    uint16_t id = part == 0 ? LD16(record + 6) : (LD16(record + 8) ? LD16(record + 8) : LD16(record + 6));
+    if (!id || !hunter_item(type, id)) return 0;
+
+    uint16_t items[3] = {0};
+    items[part] = id;
+    if (!apply_cat_look_items(slot, LD32(cat + 632), LD32(cat + 636), items, (uint8_t)(1u << part))) {
         menu_sound(0, SND_ERROR);
         return 1;
     }
-    cat_looks[slot] = *look;
-    cat_refresh[slot] |= (uint8_t)(1u << part);
     menu_sound(1, SND_EQUIP);
-    LOG("[layered] Palico slot %d part %u model %u\n", slot, part, model);
+    LOG("[layered] Palico slot %d part %u item %u\n", slot, part, id);
+    return 1;
+}
+
+static int cat_restore_part(uint32_t ui) {
+    uint32_t manager = LD32(CAT_MANAGER);
+    if (!manager) return 0;
+    uint32_t row = selected_index(ui + 0x11c);
+    uint32_t part = selected_index(ui + 0x140);
+    if (row >= CAT_COUNT || part >= 3u) return 0;
+    uint32_t order = ((uint32_t (*)(uint32_t, uint32_t))0x460440u)(manager, row);
+    uint32_t cat = ((uint32_t (*)(uint32_t, uint32_t))0x4595e4u)(manager, order);
+    int slot = cat_slot(manager, cat);
+    if (slot < 0 || !LD8(cat + 629)) return 0;
+    uint16_t items[3] = {0};
+    if (!apply_cat_look_items(slot, LD32(cat + 632), LD32(cat + 636), items, (uint8_t)(1u << part))) {
+        menu_sound(0, SND_ERROR);
+        return 1;
+    }
+    menu_sound(0, SND_DIRECT);
+    LOG("[layered] Palico slot %d part %u restored to native\n", slot, part);
     return 1;
 }
 
 static uint32_t board_grid_detour(uint32_t ui) {
     uint32_t input = input_address();
-    if (ui == board_capture && LD32(ui + 0x48) == 6 &&
-        LD32(ui + BOARD_GRID_STATE) == 5 && input &&
-        (LD32(input) & (BUTTON_A | BUTTON_B)) == BUTTON_A) {
-        if (!cat_capture(ui)) {
-            menu_sound(0, SND_ERROR);
+    if (ui == board_capture && LD32(ui + 0x48) == 6 && input) {
+        uint32_t pressed = LD32(input);
+        uint32_t gstate = LD32(ui + BOARD_GRID_STATE);
+        if (gstate == 5u && (pressed & (BUTTON_A | BUTTON_B)) == BUTTON_A) {
+            if (!cat_capture(ui)) menu_sound(0, SND_ERROR);
+            return 1;
         }
-        return 1;
+        if (gstate == 1u && (pressed & 0x1000u)) { // BUTTON_Y: restore highlighted part
+            if (!cat_restore_part(ui)) menu_sound(0, SND_ERROR);
+            return 1;
+        }
     }
     return g_board_grid(ui);
 }
@@ -929,6 +1168,27 @@ static void restore_root_selection(uint32_t selector, unsigned row) {
     ST8(selector + 13, row);
 }
 
+static const char preset_title[];
+static const char *const preset_actions[4];
+static void draw_preset_submenu_panel(uint32_t panel, uint32_t focus);
+
+static void board_message(uint32_t ui, unsigned message, int confirm) {
+    if (!confirm && LD32(ui + 0xc80u) == 1u && LD32(ui + 0xc84u) == 5u &&
+        LD32(ui + 0xc88u) == message)
+        return;
+    ST32(ui + 0xc80u, 1u);
+    ST32(ui + 0xc84u, 5u);
+    ST32(ui + 0xc88u, message);
+    ((void (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x85e5bcu)
+        (confirm ? 0x14u : 4u, 1u, 5u, message, confirm ? LD8(ui + 0x64u) : 0u, 0u);
+}
+
+static void board_guide(uint32_t ui, uint32_t guide_id, uint32_t kind) {
+    if (LD32(ui + 0xc8cu) == guide_id) return;
+    ST32(ui + 0xc8cu, guide_id);
+    ((void (*)(uint32_t, uint32_t))0x85e794u)(guide_id, kind);
+}
+
 static uint32_t board_update_detour(uint32_t ui) {
     uint32_t input = input_address();
     uint32_t state = LD32(ui + BOARD_STATE);
@@ -936,44 +1196,114 @@ static uint32_t board_update_detour(uint32_t ui) {
     uint32_t pressed = input ? LD32(input) : 0;
     int root_ready = state == 1 && LD32(ui + BOARD_READY) == 4 && LD8(sel + 14) == 8;
     if (root_ready && LD16(sel + 20) == 8) {
-        ((void (*)(uint32_t, uint32_t, uint32_t))FN_SEL_COUNT)(sel, 9, PAGE_INPUT_DPAD);
-        LOG("[layered] Palico board appearance entry enabled\n");
+        ((void (*)(uint32_t, uint32_t, uint32_t))FN_SEL_COUNT)(sel, 8u + CAT_BOARD_ROWS, PAGE_INPUT_DPAD);
+        LOG("[layered] Palico board appearance entries enabled\n");
     }
     if (ui == board_capture) {
-        if (root_ready && LD16(sel + 20) == 9) {
-            restore_root_selection(sel, 0);
+        if (root_ready && LD16(sel + 20) == 8u + CAT_BOARD_ROWS) {
+            restore_root_selection(sel, board_return_row);
             board_indicator.flash = 0;
             board_capture = 0;
-            board_drive = board_return = 0;
-        } else if (board_return && state > 1 && state <= 5 && input) {
-            return with_button(g_board_update, ui, input, BUTTON_B, 1);
+            board_drive = 0;
         } else if (board_drive && state == 2 && LD32(ui + BOARD_READY) == 4 && input) {
             board_drive = 0;
             uint32_t result = with_button(g_board_update, ui, input, BUTTON_A, 0);
             if (LD32(ui + BOARD_STATE) != 4 || LD32(ui + 0x48) != 6) board_capture = 0;
             return result;
-        } else if (state == 4 && (pressed & BUTTON_B)) {
-            board_return = 1;
+        } else if (!board_drive && state == 2 && LD32(ui + BOARD_READY) == 4 && input) {
+            return with_button(g_board_update, ui, input, BUTTON_B, 1);
         } else if (state == 0 || state > 5) {
             board_capture = 0;
-            board_drive = board_return = 0;
+            board_drive = 0;
         }
     }
-    if (root_ready) {
-        if (LD16(sel + 20) == 9 && LD16(sel + 16) == 1 &&
-            (pressed & (BUTTON_A | BUTTON_B)) == BUTTON_A) {
-            ST16(sel + 16, 0);
-            ST8(sel + 13, 4); // Change/Sell Equipment
-            uint32_t result = with_button(g_board_update, ui, input, BUTTON_A, 1);
-            if (LD32(ui + BOARD_STATE) == 2 && LD32(ui + 0x40) == 4) {
-                board_capture = ui;
-                board_drive = 1;
-                board_return = 0;
+    if (ui == cat_preset_ui) {
+        if (root_ready && LD16(sel + 20) == 8u + CAT_BOARD_ROWS) {
+            restore_root_selection(sel, board_return_row);
+            board_indicator.flash = 0;
+            cat_preset_ui = 0;
+            cat_preset_restore_only = 0;
+            cat_preset_drive = 0;
+            cat_preset_renaming = 0;
+            cat_preset_native_names = 0;
+            cat_preset_step = CP_STEP_NONE;
+        } else if (state == 0 || state > 5) {
+            cat_preset_ui = 0;
+            cat_preset_restore_only = 0;
+            cat_preset_drive = 0;
+            cat_preset_renaming = 0;
+            cat_preset_native_names = 0;
+            cat_preset_step = CP_STEP_NONE;
+        } else if (cat_preset_restore_only && state == 2 && LD32(ui + BOARD_READY) == 4 && input) {
+            if (cat_preset_drive) {
+                cat_preset_drive = 0;
+                cat_preset_step = CP_STEP_NONE;
+                ((void (*)(uint32_t, uint32_t))0x946d34u)(ui, 11u);
+                return 1;
+            }
+            return with_button(g_board_update, ui, input, BUTTON_B, 1);
+        } else if (!cat_preset_restore_only && state == 2 && LD32(ui + BOARD_READY) == 4 &&
+                   LD32(ui + 0x40) == 5u) {
+            if ((pressed & (BUTTON_A | BUTTON_B)) == BUTTON_A) {
+                unsigned row = LD8(ui + 0x99);
+                if (row < 4u) {
+                    cat_preset_action = row;
+                    cat_preset_step = CP_STEP_NONE;
+                    ((void (*)(uint32_t, uint32_t))0x946d34u)(ui, 11u);
+                    menu_sound(0, SND_CONFIRM);
+                } else {
+                    menu_sound(0, SND_ERROR);
+                }
+                return 1;
+            }
+            uint32_t result = g_board_update(ui);
+            if (LD32(ui + BOARD_STATE) == 2 && LD32(ui + 0x40) == 5u) {
+                unsigned row = LD8(ui + 0x99);
+                if (row < 4u) board_message(ui, CAT_BOARD_MSG_BASE + CAT_MSG_EQUIP_SET + row, 0);
             }
             return result;
         }
-        if (LD16(sel + 20) == 9)
-            return update_page_indicator(g_board_update, ui, input, sel, &board_indicator);
+    }
+    if (root_ready) {
+        if (LD16(sel + 20) == 8u + CAT_BOARD_ROWS && LD16(sel + 16) == 1 &&
+            (pressed & (BUTTON_A | BUTTON_B)) == BUTTON_A) {
+            unsigned row = LD8(sel + 13);
+            if (row >= CAT_BOARD_ROWS) {
+                menu_sound(0, SND_ERROR);
+                return 0;
+            }
+            board_return_row = row;
+            if (row == CAT_BOARD_APPEARANCE) {
+                ST16(sel + 16, 0);
+                ST8(sel + 13, 4); // Change/Sell Equipment
+                uint32_t result = with_button(g_board_update, ui, input, BUTTON_A, 1);
+                if (LD32(ui + BOARD_STATE) == 2 && LD32(ui + 0x40) == 4) {
+                    board_capture = ui;
+                    board_drive = 1;
+                }
+                return result;
+            }
+            ST16(sel + 16, 0);
+            ST8(sel + 13, 5); // Equipment Sets
+            uint32_t result = with_button(g_board_update, ui, input, BUTTON_A, row == CAT_BOARD_RESTORE);
+            if (LD32(ui + BOARD_STATE) == 2 && LD32(ui + 0x40) == 5) {
+                cat_preset_ui = ui;
+                cat_preset_restore_only = (row == CAT_BOARD_RESTORE);
+                cat_preset_drive = cat_preset_restore_only;
+                cat_preset_step = CP_STEP_NONE;
+                if (!cat_preset_restore_only) restore_root_selection(sel, row);
+            }
+            return result;
+        }
+        if (LD16(sel + 20) == 8u + CAT_BOARD_ROWS) {
+            uint32_t result = update_page_indicator(g_board_update, ui, input, sel, &board_indicator);
+            if (LD32(ui + BOARD_STATE) == 1 && LD16(sel + 16) == 1) {
+                unsigned row = LD8(sel + 13);
+                if (row < CAT_BOARD_ROWS)
+                    board_message(ui, CAT_BOARD_MSG_BASE + CAT_MSG_APPEARANCE + row, 0);
+            }
+            return result;
+        }
     }
     return g_board_update(ui);
 }
@@ -984,15 +1314,29 @@ static void draw_board_page(uint32_t panel) {
     if (!sel || LD8(sel + 14) != 8) return;
     uint32_t ui = sel - BOARD_SEL;
     if (LD32(ui) != BOARD_VTABLE) return;
-    int root = LD32(ui + BOARD_STATE) == 1 && LD16(sel + 20) == 9;
-    draw_page_indicator(panel, sel, &board_indicator, root, 1);
-    if (!root && LD16(sel + 20) != 9) return;
+    uint32_t state = LD32(ui + BOARD_STATE);
+    int root = state == 1 && LD16(sel + 20) == 8u + CAT_BOARD_ROWS;
+    int preset_sub = cat_preset_ui == ui && !cat_preset_restore_only &&
+                     state == 2 && LD32(ui + 0x40) == 5u &&
+                     LD16(sel + 20) == 8u + CAT_BOARD_ROWS;
+    draw_page_indicator(panel, sel, &board_indicator, root, root || preset_sub);
+    if (!root && !preset_sub && LD16(sel + 20) != 8u + CAT_BOARD_ROWS) return;
     unsigned page = LD16(sel + 16);
-    uint32_t visible = root && page == 1 ? 1 : 8;
+    uint32_t visible = (root || preset_sub) && page == 1 ? CAT_BOARD_ROWS : 8u;
     if (LD32(panel + 0x64) != visible)
         ((void (*)(uint32_t, uint32_t))FN_VISIBLE)(panel, visible);
-    if (root) {
-        if (page == 1) box_draw_row(panel, 0, g_our_label, 1, 1);
+    if ((root || preset_sub) && page == 1) {
+        const char *const labels[CAT_BOARD_ROWS] = {g_our_label, preset_title, hunter_restore};
+        unsigned focus = root ? LD8(sel + 13) : UINT32_MAX;
+        for (unsigned r = 0; r < CAT_BOARD_ROWS; r++)
+            box_draw_row(panel, r, labels[r], r == focus, 1);
+    }
+    if (preset_sub) {
+        ST8(panel + 0xadu, 1);
+        ST8(panel + 0xaeu, 1);
+        ST8(panel + 0xafu, 1);
+        ST8(panel + 0xb0u, 1);
+        draw_preset_submenu_panel(panel, LD8(ui + 0x99u));
     }
 }
 
@@ -1104,6 +1448,38 @@ static const char *preset_name(unsigned slot) {
     return preset->used ? preset_default_names[slot] : "";
 }
 
+static int commit_cat_presets(void) {
+    if (!save_record(cat_preset_path, &cat_preset_draft, sizeof cat_preset_draft, 0, sizeof cat_preset_draft)) {
+        menu_sound(0, SND_ERROR);
+        LOG("[layered] Palico preset save failed\n");
+        return 0;
+    }
+    cat_presets = cat_preset_draft;
+    return 1;
+}
+
+static void load_cat_presets(void) {
+    if (!load_file(cat_preset_path, &cat_presets, sizeof cat_presets) ||
+        cat_presets.signature != CAT_PRESET_SIGNATURE) {
+        memset(&cat_presets, 0, sizeof cat_presets);
+        cat_presets.signature = CAT_PRESET_SIGNATURE;
+    }
+    for (unsigned i = 0; i < CAT_PRESET_COUNT; i++)
+        cat_presets.slots[i].name[PRESET_NAME_CAPACITY - 1] = 0;
+}
+
+static const char *cat_preset_name(unsigned slot) {
+    const CatAppearancePreset *preset = &cat_presets.slots[slot];
+    if (preset->name[0]) return preset->name;
+    return preset->used ? preset_default_names[slot] : "";
+}
+
+static uint32_t get_cat_set_name_detour(uint32_t box, uint32_t slot) {
+    if (cat_preset_native_names && box == LD32(G_EQUIP_BOX) && slot < CAT_PRESET_COUNT)
+        return (uint32_t)(uintptr_t)cat_preset_name(slot);
+    return g_get_cat_set_name(box, slot);
+}
+
 static uint32_t get_set_name_detour(uint32_t box, uint32_t slot) {
     if (preset_native_names && box == LD32(G_EQUIP_BOX) && slot < PRESET_COUNT)
         return (uint32_t)(uintptr_t)(kinsect_picker ? kinsect_name(slot + 1) : preset_name(slot));
@@ -1111,6 +1487,15 @@ static uint32_t get_set_name_detour(uint32_t box, uint32_t slot) {
 }
 
 static void set_set_name_detour(uint32_t box, uint32_t kind, uint32_t slot, const char *name) {
+    if (cat_preset_native_names && cat_preset_renaming) {
+        if (box != LD32(G_EQUIP_BOX) || kind != 1u || slot >= CAT_PRESET_COUNT) return;
+        cat_preset_draft = cat_presets;
+        char *dest = cat_preset_draft.slots[slot].name;
+        memset(dest, 0, PRESET_NAME_CAPACITY);
+        for (unsigned i = 0; i + 1 < PRESET_NAME_CAPACITY && name[i]; i++) dest[i] = name[i];
+        if (commit_cat_presets()) LOG("[layered] named Palico preset %u\n", slot + 1);
+        return;
+    }
     if (!preset_native_names || !preset_renaming) {
         g_set_set_name(box, kind, slot, name);
         return;
@@ -1148,13 +1533,366 @@ static void set_kinsect_last_row(uint32_t panel, int visible) {
 static void draw_set_list_detour(uint32_t panel) {
     int replace_title = preset_ui && (LD8(panel + 0x54) & 1) &&
                         box_widget(preset_ui, PRESET_PANEL) == panel;
+    int replace_cat_title = cat_preset_ui && (LD8(panel + 0x54) & 1) &&
+                            ((uint32_t (*)(uint32_t, uint32_t))0x85cb3cu)(cat_preset_ui, 0x13u) == panel;
     g_draw_preset_list(panel);
     if (replace_title) {
         ((void (*)(uint32_t, uint32_t, uint32_t, const char *))FN_LABEL)
             (panel, 2, 3, kinsect_picker ? kinsect_title : preset_title);
         if (kinsect_picker)
             set_kinsect_last_row(panel, (preset_page(preset_ui) + 1) * PRESETS_PER_PAGE <= KINSECT_COUNT);
+    } else if (replace_cat_title) {
+        ((void (*)(uint32_t, uint32_t, uint32_t, const char *))FN_LABEL)(panel, 2, 3, preset_title);
     }
+}
+
+static unsigned cat_preset_index(uint32_t ui) {
+    unsigned cols = LD8(ui + 0x1dbu);
+    unsigned rows = LD8(ui + 0x1dau);
+    unsigned page = LD16(ui + 0x1dcu);
+    return page * cols * rows + (unsigned)LD8(ui + 0x1d8u) * cols + (unsigned)LD8(ui + 0x1d9u);
+}
+
+static void refresh_cat_preset_rows(uint32_t ui) {
+    unsigned page = LD16(ui + 0x1dcu);
+    if (page >= CAT_PRESET_COUNT / PRESETS_PER_PAGE) return;
+    for (unsigned row = 0; row < PRESETS_PER_PAGE; row++) {
+        unsigned slot = page * PRESETS_PER_PAGE + row;
+        char *name = (char *)(uintptr_t)(ui + 0xa3cu + 0x2cu * row);
+        const char *source = cat_preset_name(slot);
+        memset(name, 0, 0x2cu);
+        for (unsigned i = 0; i + 1 < PRESET_NAME_CAPACITY && source[i]; i++) name[i] = source[i];
+        name[0x29u] = 0;
+        name[0x2au] = 1;
+        name[0x2bu] = (cat_preset_action == MOVE_PRESET && slot == cat_move_source);
+    }
+    uint32_t panel = ((uint32_t (*)(uint32_t, uint32_t))0x85cb3cu)(ui, 0x13u);
+    if (panel) ST32(panel + 0x54u, LD32(panel + 0x54u) | 1u);
+}
+
+static void open_cat_set_list(uint32_t ui) {
+    cat_preset_native_names = 1;
+    ((void (*)(uint32_t))0x955500u)(ui);
+    cat_preset_native_names = 0;
+    ((void (*)(uint32_t, uint32_t))0x85cc0cu)(ui, 4u);
+    ((void (*)(uint32_t, uint32_t))0x85cc0cu)(ui, 5u);
+    ((void (*)(uint32_t, uint32_t))0x85cc0cu)(ui, 9u);
+    ((void (*)(uint32_t, uint32_t))0x74ecc0u)(ui + 0x1c4u, 0u);
+    refresh_cat_preset_rows(ui);
+    unsigned msg = CAT_MSG_EQUIP_SET;
+    if (cat_preset_action == REGISTER_PRESET) msg = CAT_MSG_PICK_REG;
+    else if (cat_preset_action == MOVE_PRESET)
+        msg = cat_move_source == NO_CAT_PRESET ? CAT_MSG_MOVE_SET : CAT_MSG_MOVE_TARGET;
+    else if (cat_preset_action == REMOVE_PRESET) msg = CAT_MSG_DEL_SET;
+    board_message(ui, CAT_BOARD_MSG_BASE + msg, 0);
+    board_guide(ui, 0x57u, 0x21u);
+}
+
+static void sync_cat_picker_detail(uint32_t ui, uint32_t cur) {
+    uint32_t manager = LD32(CAT_MANAGER);
+    uint32_t w5 = ((uint32_t (*)(uint32_t, uint32_t))0x85cb3cu)(ui, 5u);
+    if (!manager || !w5) return;
+    uint32_t order = ((uint32_t (*)(uint32_t, uint32_t))0x460440u)(manager, cur);
+    ((void (*)(uint32_t, uint32_t))0x7f2010u)(w5, 0u);
+    if (((uint32_t (*)(uint32_t, uint32_t))0x45d4d4u)(manager, order) == 1u) {
+        ((void (*)(uint32_t, uint32_t))0x85cbe8u)(ui, 5u);
+        ((void (*)(uint32_t, uint32_t))0x7f2024u)(w5, order);
+        ST32(w5 + 0x5cu, 0u);
+    } else {
+        ((void (*)(uint32_t, uint32_t))0x85cc0cu)(ui, 5u);
+    }
+}
+
+static void open_cat_picker(uint32_t ui) {
+    ((void (*)(uint32_t, uint32_t))0x85cc0cu)(ui, 0x13u);
+    ((void (*)(uint32_t))0x955334u)(ui);
+    ((void (*)(uint32_t, uint32_t))0x74ecc0u)(ui + 0x11cu, 0u);
+    sync_cat_picker_detail(ui, selected_index(ui + 0x11cu));
+    unsigned msg = CAT_MSG_PICK_APPLY;
+    if (cat_preset_restore_only) msg = CAT_MSG_RESTORE_PICK;
+    else if (cat_preset_action == REGISTER_PRESET) msg = CAT_MSG_REG_SET;
+    board_message(ui, CAT_BOARD_MSG_BASE + msg, 0);
+    board_guide(ui, 0x56u, 0x21u);
+}
+
+static void update_cat_picker_cursor(uint32_t ui, uint32_t input, uint32_t pressed) {
+    uint32_t repeated = input ? LD32(input + INPUT_REPEAT - INPUT_PRESSED) : 0;
+    uint32_t prev = selected_index(ui + 0x11cu);
+    ((void (*)(uint32_t, uint32_t))0x74ee98u)(ui + 0x11cu, pressed | repeated);
+    uint32_t cur = selected_index(ui + 0x11cu);
+    if (prev == cur) return;
+    uint32_t page = LD16(ui + 0x12cu);
+    ((void (*)(uint32_t, uint32_t, uint32_t, uint32_t))0x95b510u)(ui, ui + 0x984u, page, 8u);
+    uint32_t w4 = ((uint32_t (*)(uint32_t, uint32_t))0x85cb3cu)(ui, 4u);
+    if (w4 && LD8(w4 + 0x18u)) ((void (*)(uint32_t))0x7f33f8u)(w4);
+    sync_cat_picker_detail(ui, cur);
+}
+
+static void update_cat_set_cursor(uint32_t ui, uint32_t input, uint32_t pressed) {
+    uint32_t repeated = input ? LD32(input + INPUT_REPEAT - INPUT_PRESSED) : 0;
+    uint32_t buttons = pressed | repeated;
+    if (pressed & BUTTON_ZL) buttons |= DPAD_LEFT;
+    if (pressed & BUTTON_ZR) buttons |= DPAD_RIGHT;
+    unsigned prev = cat_preset_index(ui);
+    ((void (*)(uint32_t, uint32_t))0x7530b8u)(ui + 0x1c4u, buttons);
+    if (prev != cat_preset_index(ui)) refresh_cat_preset_rows(ui);
+}
+
+static int resolve_board_cat(uint32_t ui, int *out_slot, uint32_t *out_cat) {
+    uint32_t manager = LD32(CAT_MANAGER);
+    if (!manager) return 0;
+    uint32_t row = selected_index(ui + 0x11cu);
+    if (row >= CAT_COUNT) return 0;
+    uint32_t order = ((uint32_t (*)(uint32_t, uint32_t))0x460440u)(manager, row);
+    uint32_t cat = ((uint32_t (*)(uint32_t, uint32_t))0x4595e4u)(manager, order);
+    int slot = cat_slot(manager, cat);
+    if (slot < 0 || !LD8(cat + 629u) || !(LD32(cat + 632u) | LD32(cat + 636u))) return 0;
+    *out_slot = slot;
+    *out_cat = cat;
+    return 1;
+}
+
+static void begin_cat_confirm(uint32_t ui, CatPresetStep return_step, unsigned msg) {
+    cat_confirm_return_step = return_step;
+    cat_preset_step = CP_STEP_CONFIRM;
+    ST8(ui + 0x64u, 0);
+    ((void (*)(uint32_t, uint32_t))0x74ecc0u)(ui + (return_step == CP_STEP_CAT_PICK ? 0x11cu : 0x1c4u), 1u);
+    menu_sound(0, (!cat_preset_restore_only && cat_preset_action == REMOVE_PRESET) ? SND_REMOVE_PROMPT : SND_CONFIRM);
+    board_message(ui, CAT_BOARD_MSG_BASE + msg, 1);
+    board_guide(ui, 2u, 0x21u);
+}
+
+static void commit_cat_confirm_action(uint32_t ui) {
+    if (cat_preset_restore_only) {
+        if (cat_chosen_cat_slot >= 0 && cat_chosen_cat_record) {
+            const uint16_t zero[3] = {0};
+            if (apply_cat_look_items(cat_chosen_cat_slot, LD32(cat_chosen_cat_record + 632u),
+                                     LD32(cat_chosen_cat_record + 636u), zero, 7u)) {
+                menu_sound(0, SND_DIRECT);
+                LOG("[layered] restored Palico slot %d to native appearance\n", cat_chosen_cat_slot);
+            } else menu_sound(0, SND_ERROR);
+        }
+        open_cat_picker(ui);
+        return;
+    }
+    if (cat_preset_action == EQUIP_PRESET) {
+        if (cat_chosen_preset < CAT_PRESET_COUNT && cat_presets.slots[cat_chosen_preset].used &&
+            cat_chosen_cat_slot >= 0 && cat_chosen_cat_record) {
+            if (apply_cat_look_items(cat_chosen_cat_slot, LD32(cat_chosen_cat_record + 632u),
+                                     LD32(cat_chosen_cat_record + 636u),
+                                     cat_presets.slots[cat_chosen_preset].items, 7u)) {
+                menu_sound(1, SND_EQUIP);
+                LOG("[layered] equipped Palico preset %u to slot %d\n",
+                    cat_chosen_preset + 1, cat_chosen_cat_slot);
+            } else menu_sound(0, SND_ERROR);
+        }
+        open_cat_picker(ui);
+        return;
+    }
+    if (cat_preset_action == REGISTER_PRESET && cat_chosen_preset < CAT_PRESET_COUNT) {
+        cat_preset_draft = cat_presets;
+        CatAppearancePreset *dest = &cat_preset_draft.slots[cat_chosen_preset];
+        if (!snapshot_cat_current(cat_chosen_cat_record, dest->items)) {
+            menu_sound(0, SND_ERROR);
+        } else {
+            dest->used = 1u;
+            if (commit_cat_presets()) {
+                menu_sound(1, SND_REGISTER);
+                LOG("[layered] registered Palico preset %u from slot %d\n",
+                    cat_chosen_preset + 1, cat_chosen_cat_slot);
+            }
+        }
+        open_cat_set_list(ui);
+        return;
+    }
+    if (cat_preset_action == REMOVE_PRESET && cat_chosen_preset < CAT_PRESET_COUNT) {
+        cat_preset_draft = cat_presets;
+        memset(&cat_preset_draft.slots[cat_chosen_preset], 0, sizeof(CatAppearancePreset));
+        if (commit_cat_presets()) {
+            menu_sound(0, SND_CONFIRM);
+            LOG("[layered] removed Palico preset %u\n", cat_chosen_preset + 1);
+        }
+        open_cat_set_list(ui);
+    }
+}
+
+static uint32_t exit_cat_mode11(uint32_t ui) {
+    ((void (*)(uint32_t, uint32_t))0x85cc0cu)(ui, 4u);
+    ((void (*)(uint32_t, uint32_t))0x85cc0cu)(ui, 5u);
+    ((void (*)(uint32_t, uint32_t))0x85cc0cu)(ui, 0x13u);
+    cat_preset_step = CP_STEP_NONE;
+    cat_preset_renaming = 0;
+    cat_preset_native_names = 0;
+    menu_sound(0, SND_CANCEL);
+    return 0;
+}
+
+static uint32_t cat_set_equip_detour(uint32_t ui) {
+    if (ui != cat_preset_ui || LD32(ui + 0x48u) != 11u) return g_cat_set_equip(ui);
+    uint32_t input = input_address();
+    uint32_t pressed = input ? LD32(input) : 0;
+
+    if (cat_preset_step == CP_STEP_NONE) {
+        cat_move_source = NO_CAT_PRESET;
+        cat_chosen_preset = NO_CAT_PRESET;
+        cat_chosen_cat_slot = -1;
+        cat_chosen_cat_record = 0;
+        ST32(ui + BOARD_GRID_STATE, 1u);
+        if (cat_preset_restore_only || cat_preset_action == REGISTER_PRESET) {
+            cat_preset_step = CP_STEP_CAT_PICK;
+            open_cat_picker(ui);
+        } else {
+            cat_preset_step = CP_STEP_SET_LIST;
+            open_cat_set_list(ui);
+        }
+        return 1;
+    }
+
+    if (cat_preset_step == CP_STEP_RENAME) {
+        cat_preset_native_names = 1;
+        cat_preset_renaming = 1;
+        uint32_t waiting = ((uint32_t (*)(uint32_t, uint32_t))0x95a0c0u)(ui, cat_chosen_preset);
+        cat_preset_renaming = 0;
+        cat_preset_native_names = 0;
+        if (!waiting) {
+            cat_preset_step = CP_STEP_SET_LIST;
+            open_cat_set_list(ui);
+        }
+        return 1;
+    }
+
+    if (cat_preset_step == CP_STEP_CONFIRM) {
+        unsigned msg = CAT_MSG_CONFIRM_APPLY;
+        if (cat_preset_restore_only) msg = CAT_MSG_CONFIRM_RESTORE;
+        else if (cat_preset_action == REGISTER_PRESET)
+            msg = cat_presets.slots[cat_chosen_preset].used ? CAT_MSG_CONFIRM_OVERWRITE : CAT_MSG_CONFIRM_REG;
+        else if (cat_preset_action == REMOVE_PRESET)
+            msg = CAT_MSG_CONFIRM_DEL;
+
+        uint32_t choice = ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x74fd94u)
+            (ui + 0x64u, pressed, DPAD_LEFT, DPAD_RIGHT, 0);
+        if (!choice) {
+            board_message(ui, CAT_BOARD_MSG_BASE + msg, 1);
+            board_guide(ui, 2u, 0x21u);
+            return 1;
+        }
+        cat_preset_step = cat_confirm_return_step;
+        if (choice == 1u) {
+            commit_cat_confirm_action(ui);
+        } else {
+            menu_sound(0, SND_CANCEL);
+            if (cat_preset_step == CP_STEP_CAT_PICK) open_cat_picker(ui);
+            else open_cat_set_list(ui);
+        }
+        return 1;
+    }
+
+    if (cat_preset_step == CP_STEP_CAT_PICK) {
+        if (pressed & BUTTON_B) {
+            if (!cat_preset_restore_only && cat_preset_action == EQUIP_PRESET) {
+                cat_preset_step = CP_STEP_SET_LIST;
+                open_cat_set_list(ui);
+                menu_sound(0, SND_CANCEL);
+                return 1;
+            }
+            return exit_cat_mode11(ui);
+        }
+        if (pressed & BUTTON_A) {
+            int slot = -1;
+            uint32_t cat = 0;
+            if (!resolve_board_cat(ui, &slot, &cat)) {
+                menu_sound(0, SND_ERROR);
+                return 1;
+            }
+            cat_chosen_cat_slot = slot;
+            cat_chosen_cat_record = cat;
+            if (!cat_preset_restore_only && cat_preset_action == REGISTER_PRESET) {
+                menu_sound(0, SND_CONFIRM);
+                cat_preset_step = CP_STEP_SET_LIST;
+                open_cat_set_list(ui);
+                return 1;
+            }
+            begin_cat_confirm(ui, CP_STEP_CAT_PICK,
+                              cat_preset_restore_only ? CAT_MSG_CONFIRM_RESTORE : CAT_MSG_CONFIRM_APPLY);
+            return 1;
+        }
+        update_cat_picker_cursor(ui, input, pressed);
+        return 1;
+    }
+
+    // CP_STEP_SET_LIST
+    unsigned slot = cat_preset_index(ui);
+    if (slot >= CAT_PRESET_COUNT) return 1;
+    if (pressed & BUTTON_B) {
+        if (cat_move_source != NO_CAT_PRESET) {
+            cat_move_source = NO_CAT_PRESET;
+            menu_sound(0, SND_CANCEL);
+            open_cat_set_list(ui);
+            return 1;
+        }
+        if (cat_preset_action == REGISTER_PRESET) {
+            cat_preset_step = CP_STEP_CAT_PICK;
+            open_cat_picker(ui);
+            menu_sound(0, SND_CANCEL);
+            return 1;
+        }
+        return exit_cat_mode11(ui);
+    }
+    if (pressed & BUTTON_A) {
+        const CatAppearancePreset *chosen = &cat_presets.slots[slot];
+        if (cat_preset_action == EQUIP_PRESET) {
+            if (chosen->used) {
+                cat_chosen_preset = slot;
+                menu_sound(0, SND_CONFIRM);
+                cat_preset_step = CP_STEP_CAT_PICK;
+                open_cat_picker(ui);
+            } else menu_sound(0, SND_ERROR);
+        } else if (cat_preset_action == REGISTER_PRESET) {
+            cat_chosen_preset = slot;
+            begin_cat_confirm(ui, CP_STEP_SET_LIST,
+                              chosen->used ? CAT_MSG_CONFIRM_OVERWRITE : CAT_MSG_CONFIRM_REG);
+        } else if (cat_preset_action == MOVE_PRESET) {
+            if (cat_move_source == NO_CAT_PRESET) {
+                if (chosen->used || chosen->name[0]) {
+                    cat_move_source = slot;
+                    menu_sound(0, SND_MOVE_PICK);
+                    open_cat_set_list(ui);
+                } else menu_sound(0, SND_ERROR);
+            } else if (cat_move_source == slot) {
+                cat_move_source = NO_CAT_PRESET;
+                menu_sound(0, SND_CANCEL);
+                open_cat_set_list(ui);
+            } else {
+                cat_preset_draft = cat_presets;
+                cat_preset_draft.slots[slot] = cat_presets.slots[cat_move_source];
+                cat_preset_draft.slots[cat_move_source] = *chosen;
+                if (commit_cat_presets()) {
+                    menu_sound(0, SND_MOVE_DONE);
+                    LOG("[layered] moved Palico preset %u to %u\n", cat_move_source + 1, slot + 1);
+                    cat_move_source = NO_CAT_PRESET;
+                }
+                open_cat_set_list(ui);
+            }
+        } else if (cat_preset_action == REMOVE_PRESET) {
+            if (chosen->used || chosen->name[0]) {
+                cat_chosen_preset = slot;
+                begin_cat_confirm(ui, CP_STEP_SET_LIST, CAT_MSG_CONFIRM_DEL);
+            } else menu_sound(0, SND_ERROR);
+        }
+        return 1;
+    }
+    if (pressed & ((uint32_t (*)(void))0x85f808u)()) {
+        cat_chosen_preset = slot;
+        cat_preset_step = CP_STEP_RENAME;
+        ((void (*)(uint32_t, uint32_t))0x74ecc0u)(ui + 0x1c4u, 1u);
+        cat_preset_native_names = 1;
+        ((void (*)(uint32_t, uint32_t))0x95a004u)(ui, slot);
+        cat_preset_native_names = 0;
+        menu_sound(0, SND_DIRECT);
+        return 1;
+    }
+    update_cat_set_cursor(ui, input, pressed);
+    return 1;
 }
 
 static unsigned preset_index(uint32_t ui) {
@@ -1610,18 +2348,21 @@ static uint32_t boxupd_detour(uint32_t ui) {
     return g_boxupd(ui);
 }
 
-static void draw_preset_submenu(uint32_t panel) {
+static void draw_preset_submenu_panel(uint32_t panel, uint32_t focus) {
     uint32_t child = LD32(panel + 0xb4);
     if (!child) return;
     uint32_t nodes = LD32(child + 0x70);
     if (!nodes) return;
-    uint32_t focus = LD8(preset_ui + 0x15d);
     for (unsigned i = 0; i < 4; i++) {
         uint32_t node = LD32(nodes + 4 * i);
         ((void (*)(uint32_t, uint32_t, uint32_t, const char *))FN_LABEL)(child, node, 1, preset_actions[i]);
         uint32_t color = ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t))FN_COLOR)(1, i == focus, 0, 0);
         ((void (*)(uint32_t, uint32_t, uint32_t, uint32_t))FN_PAINT)(child, node, 1, color);
     }
+}
+
+static void draw_preset_submenu(uint32_t panel) {
+    draw_preset_submenu_panel(panel, LD8(preset_ui + 0x15d));
 }
 
 static uint32_t (*g_boxdraw)(uint32_t);
@@ -1694,16 +2435,20 @@ void forge_onInit(void) {
     }
     if (!load_file(hunter_path, cosmetic, sizeof cosmetic)) read_config();
     hunter_refresh = 0x3e;
-    if (load_file(cat_path, cat_looks, sizeof cat_looks)) {
+    if (load_file(cat_path, &cat_looks, sizeof cat_looks) && cat_looks.signature == CAT_LOOK_SIGNATURE) {
         for (unsigned slot = 0; slot < CAT_COUNT; slot++) {
-            if (!(cat_looks[slot].id[0] | cat_looks[slot].id[1])) continue;
+            if (!(cat_looks.slots[slot].id[0] | cat_looks.slots[slot].id[1])) continue;
             for (unsigned part = 0; part < 3; part++) {
-                if (cat_looks[slot].model[part] <= UINT16_MAX)
+                if (cat_looks.slots[slot].item[part])
                     cat_refresh[slot] |= (uint8_t)(1u << part);
             }
         }
+    } else {
+        memset(&cat_looks, 0, sizeof cat_looks);
+        cat_looks.signature = CAT_LOOK_SIGNATURE;
     }
     load_presets();
+    load_cat_presets();
     load_file(weapon_appearance_path, weapon_appearances, sizeof weapon_appearances);
     if (LD32(TITLE_UPDATE) == 0xe92d47f0u && LD32(TITLE_UPDATE + 4) == 0xe24ddf42u) {
         ForgeHook h = forge_hook_create((void *)(uintptr_t)TITLE_UPDATE, (void *)title_update_detour,
@@ -1727,7 +2472,6 @@ void forge_onInit(void) {
     { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x348044u, (void *)set_set_name_detour, (void **)&g_set_set_name); (void)h; }
     { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x92d3d8u, (void *)preview_set_detour, (void **)&g_preview_set); (void)h; }
     { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x7d9060u, (void *)draw_set_list_detour, (void **)&g_draw_preset_list); (void)h; }
-    { ForgeHook uh = forge_hook_create((void *)(uintptr_t)0x86ed24u, (void *)update_detour, (void **)&g_update); (void)uh; }
     { ForgeHook bh = forge_hook_create((void *)(uintptr_t)FN_BOX_UPDATE, (void *)boxupd_detour, (void **)&g_boxupd); (void)bh; }
     { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x9201ccu, (void *)hunter_grid_detour, (void **)&g_hunter_grid); (void)h; }
     { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x76ea38u, (void *)equipment_icon_detour, (void **)&g_equipment_icon); (void)h; }
@@ -1736,12 +2480,41 @@ void forge_onInit(void) {
     { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x94a3a8u, (void *)board_grid_detour, (void **)&g_board_grid); (void)h; }
     { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x4899fcu, (void *)model_request_detour, (void **)&g_model_request); (void)h; }
     { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x4861f0u, (void *)equip_update_detour, (void **)&g_equip_update); (void)h; }
-    { ForgeHook h1 = forge_hook_create((void *)(uintptr_t)0x98f784u, (void *)init_detour, (void **)&g_init); (void)h1;
-      ForgeHook h2 = forge_hook_create((void *)(uintptr_t)0x991408u, (void *)fill_detour, (void **)&g_fill); (void)h2;
-      ForgeHook h3 = forge_hook_create((void *)(uintptr_t)0x9918ccu, (void *)sel_detour, (void **)&g_sel); (void)h3;
-      ForgeHook h4 = forge_hook_create((void *)(uintptr_t)0x75bac0u, (void *)msg_detour, (void **)&g_msg); (void)h4; }
-    LOG("[layered] hooks update=%d init=%d fill=%d sel=%d msg=%d\n",
-        g_update ? 1 : 0, g_init ? 1 : 0, g_fill ? 1 : 0, g_sel ? 1 : 0, g_msg ? 1 : 0);
+    { ForgeHook h = forge_hook_create((void *)(uintptr_t)0x75bac0u, (void *)msg_detour, (void **)&g_msg); (void)h; }
+
+    if (LD32(0x4836e4u) == 0xe92d48f0u && LD32(0x4836e8u) == 0xe1a04000u) {
+        ForgeHook h = forge_hook_create((void *)(uintptr_t)0x4836e4u, (void *)cat_equip_model_detour, (void **)&g_cat_equip_model);
+        (void)h;
+    } else LOG("[layered] cat_equip_model hook unavailable\n");
+    if (LD32(0x4837fcu) == 0xe92d4010u && LD32(0x483800u) == 0xe24dd008u) {
+        ForgeHook h = forge_hook_create((void *)(uintptr_t)0x4837fcu, (void *)cat_load_res_detour, (void **)&g_cat_load_res);
+        (void)h;
+    } else LOG("[layered] cat_load_res hook unavailable\n");
+    if (LD32(0x485af0u) == 0xe92d4010u && LD32(0x485af4u) == 0xe1a04000u) {
+        ForgeHook h = forge_hook_create((void *)(uintptr_t)0x485af0u, (void *)cat_bmr_color_detour, (void **)&g_cat_bmr_color);
+        (void)h;
+    } else LOG("[layered] cat_bmr_color hook unavailable\n");
+    if (LD32(0x00485ac4u) == 0xe92d4800u && LD32(0x00485ac8u) == 0xe30113c4u) {
+        ForgeHook h = forge_hook_create((void *)(uintptr_t)0x00485ac4u, (void *)cat_is_cutting_detour, (void **)&g_cat_is_cutting);
+        (void)h;
+    } else LOG("[layered] cat_is_cutting hook unavailable\n");
+    if (LD32(0x006a2f5cu) == 0xe92d4830u && LD32(0x006a2f60u) == 0xe1a04001u) {
+        ForgeHook h = forge_hook_create((void *)(uintptr_t)0x006a2f5cu, (void *)shell_get_ef_detour, (void **)&g_shell_get_ef);
+        (void)h;
+    } else LOG("[layered] shell_get_ef hook unavailable\n");
+    if (LD32(0x0046f228u) == 0xe92d4830u && LD32(0x0046f22cu) == 0xe24dd008u) {
+        ForgeHook h = forge_hook_create((void *)(uintptr_t)0x0046f228u, (void *)default_color_detour, (void **)&g_default_color);
+        (void)h;
+    } else LOG("[layered] default_color hook unavailable\n");
+    if (LD32(0x00347c68u) == 0xe0812201u && LD32(0x00347c6cu) == 0xe3510018u) {
+        ForgeHook h = forge_hook_create((void *)(uintptr_t)0x00347c68u, (void *)get_cat_set_name_detour, (void **)&g_get_cat_set_name);
+        (void)h;
+    } else LOG("[layered] get_cat_set_name hook unavailable\n");
+    if (LD32(0x0094e800u) == 0xe92d4ff0u && LD32(0x0094e804u) == 0xe24dd014u) {
+        ForgeHook h = forge_hook_create((void *)(uintptr_t)0x0094e800u, (void *)cat_set_equip_detour, (void **)&g_cat_set_equip);
+        (void)h;
+    } else LOG("[layered] cat_set_equip hook unavailable\n");
+    LOG("[layered] message hook ready=%d\n", g_msg ? 1 : 0);
 }
 
 void forge_onUpdate(float dt) {
